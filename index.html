@@ -238,7 +238,7 @@ ${ga>=168?`<ellipse cx="${(eyeX+2).toFixed(1)}" cy="${(eyeY+9).toFixed(1)}" rx="
 }
 
 function toast(t){const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
-function save(msg){try{localStorage.setItem('gest-kerol',JSON.stringify(S));toast(msg)}catch(e){toast('Não deu para salvar.')}}
+function save(msg){try{localStorage.setItem('gest-kerol',JSON.stringify(S));toast(msg)}catch(e){toast('Não deu para salvar.')}if(typeof pushState==='function')pushState()}
 /* ---------- fotos: IndexedDB (muito mais espaço que localStorage) ---------- */
 const FK2=new Set();let IDB=null;
 function idb(){if(IDB)return IDB;IDB=new Promise((res,rej)=>{try{const r=indexedDB.open('gestacao',1);r.onupgradeneeded=()=>r.result.createObjectStore('fotos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return IDB}
@@ -252,6 +252,70 @@ async function fInit(){
   }catch(e){}
   render();
 }
+/* ---------- sincronização entre os celulares (Firebase) ---------- */
+const FB_CONFIG={apiKey:"AIzaSyDgl_5rLC76gX3EYfjYcw5uQexVTwSfTHc",authDomain:"gestacao-kerol.firebaseapp.com",projectId:"gestacao-kerol",storageBucket:"gestacao-kerol.firebasestorage.app",messagingSenderId:"681591894451",appId:"1:681591894451:web:8263e227e29c97fcca9bc6"};
+const FBV='13.4.0',FBU=window.FBU_TEST||`https://www.gstatic.com/firebasejs/${FBV}/`;
+const PENDF=new Set();
+const FB={on:false,ok:false,user:null,err:'',busy:false};
+let pendRender=false;
+function softRender(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')){pendRender=true;return}render()}
+document.addEventListener('focusout',()=>{if(pendRender){pendRender=false;setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))render();else pendRender=true},50)}});
+const pack=()=>({sexo:S.sexo||'',nome:S.nome||'',notas:S.notas||{},eventos:S.eventos||[],frases:S.frases||{},fotos:[...FK2].sort(),upd:Date.now()});
+function pushState(){if(!FB.ok)return Promise.resolve();return FB.setDoc(FB.est,pack()).catch(e=>{FB.err=e.code||String(e);softRender()})}
+async function fbInit(){
+  if(!FB_CONFIG)return;FB.on=true;
+  try{
+    const [A,U,F]=await Promise.all([import(FBU+'firebase-app.js'),import(FBU+'firebase-auth.js'),import(FBU+'firebase-firestore.js')]);
+    const app=A.initializeApp(FB_CONFIG),auth=U.getAuth(app);
+    let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache()})}catch(e){db=F.getFirestore(app)}
+    Object.assign(FB,{auth,db,U,F,doc:F.doc,setDoc:F.setDoc,getDoc:F.getDoc,deleteDoc:F.deleteDoc,est:F.doc(db,'familia','principal')});
+    FB.fdoc=k=>F.doc(db,'familia','principal','fotos',k);
+    U.onAuthStateChanged(auth,u=>{FB.user=u;FB.ok=false;if(FB.unsub){FB.unsub();FB.unsub=null}if(u)startSync(u);softRender()});
+  }catch(e){FB.err='sem conexão com o serviço de sincronização';softRender()}
+}
+function startSync(u){
+  const flag='gest-sync-'+u.uid;let first=!localStorage.getItem(flag);
+  FB.unsub=FB.F.onSnapshot(FB.est,async snap=>{
+    if(snap.metadata.hasPendingWrites)return;
+    if(first&&snap.metadata.fromCache)return; /* primeiro login: espera a resposta da nuvem */
+    const r=snap.exists()?snap.data():null;
+    if(first){
+      first=false;FB.ok=true;
+      /* primeiro login neste celular: junta o que já existia aqui com o que está na nuvem */
+      const rf=new Set((r&&r.fotos)||[]);
+      if(r){S.sexo=r.sexo||S.sexo;S.nome=r.nome||S.nome;S.notas=Object.assign({},S.notas,r.notas||{});S.frases=Object.assign({},S.frases||{},r.frases||{});
+        const ids=new Set((r.eventos||[]).map(e=>e.id));S.eventos=(r.eventos||[]).concat((S.eventos||[]).filter(e=>!ids.has(e.id)))}
+      for(const k of [...FK2])if(!rf.has(k)){try{const d=await fGet(k);if(d)await FB.setDoc(FB.fdoc(k),{d})}catch(e){}}
+      for(const k of rf)if(!FK2.has(k)){try{const s=await FB.getDoc(FB.fdoc(k));if(s.exists())await fPut(k,s.data().d)}catch(e){}}
+      try{localStorage.setItem('gest-kerol',JSON.stringify(S))}catch(e){}
+      await pushState();try{localStorage.setItem(flag,'1')}catch(e){}
+      softRender();return;
+    }
+    if(!r)return;FB.ok=true;
+    S.sexo=r.sexo||'';S.nome=r.nome||'';S.notas=r.notas||{};S.eventos=r.eventos||[];S.frases=r.frases||{};
+    try{localStorage.setItem('gest-kerol',JSON.stringify(S))}catch(e){}
+    const rf=new Set(r.fotos||[]);
+    for(const k of rf)if(!FK2.has(k)){try{const s=await FB.getDoc(FB.fdoc(k));if(s.exists())await fPut(k,s.data().d)}catch(e){}}
+    for(const k of [...FK2])if(!rf.has(k)&&!PENDF.has(k)){try{await fDel(k)}catch(e){}}
+    softRender();
+  },e=>{FB.err=e.code||String(e);softRender()});
+}
+async function addFoto(k,d){PENDF.add(k);try{await fPut(k,d);if(FB.ok){try{await FB.setDoc(FB.fdoc(k),{d})}catch(e){}await pushState()}}finally{PENDF.delete(k)}}
+async function delFoto(k){await fDel(k);if(FB.ok){try{await FB.deleteDoc(FB.fdoc(k))}catch(e){}await pushState()}}
+function syncCard(){
+  if(!FB.on)return'';
+  if(FB.user)return`<section class="card sync"><div class="k">Sincronização</div><p style="margin:0">${FB.ok?'✓ Conectado. O que um cadastrar aparece no outro celular.':'Conectando...'}</p><p class="mt" style="color:var(--mut);font-size:13px;margin:4px 0 0">${esc(FB.user.email||'')}${FB.err?' · '+esc(FB.err):''}</p><button class="ghost" id="fbout">Sair</button></section>`;
+  return`<section class="card sync"><div class="k">Sincronização</div><h2>Conectar com a Kerol</h2><p class="mt" style="color:var(--mut);font-size:14px">Entre com o login da família para ver tudo que ela cadastra, e ela ver o que você cadastra.</p><form class="frm" id="flog"><label>E-mail<input type="email" id="fle" autocomplete="username" required></label><label>Senha<input type="password" id="flp" autocomplete="current-password" required></label><button class="go" type="submit" ${FB.busy?'disabled':''}>${FB.busy?'Entrando...':'Entrar'}</button></form>${FB.err?`<p class="mt" style="color:#c0392b;font-size:13px">${esc(FB.err)}</p>`:''}</section>`;
+}
+async function fbLogin(e){
+  e.preventDefault();if(!FB.auth){toast('Sincronização indisponível agora');return}
+  const em=document.getElementById('fle').value.trim(),pw=document.getElementById('flp').value;
+  FB.busy=true;FB.err='';render();
+  try{await FB.U.signInWithEmailAndPassword(FB.auth,em,pw)}
+  catch(err){const c=err.code||'';FB.err=c.includes('invalid')||c.includes('wrong')||c.includes('user-not-found')?'E-mail ou senha incorretos':c.includes('network')?'Sem internet':'Não deu para entrar ('+c+')'}
+  FB.busy=false;render();
+}
+
 /* ---------- mural do mês (scrapbook) ---------- */
 let dview='dia',mPage=0,mYM=null;
 const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -408,6 +472,7 @@ ${ESP[k]?`<div class="spb">♥ ${ESP[k]} ♥</div>`:''}<div class="ig">${Math.fl
 ${body}
 <div id="rev">${rev}</div>
 <section class="card"><h2>Marcos da gestação</h2><ul class="ml">${ml}</ul></section>
+${syncCard()}
 <p class="note">DUM 04/10/2026 · DPP 11/07/2027 · Medidas e ilustrações são médias de referência, não substituem o ultrassom nem o obstetra.</p>
 <div class="toast" id="toast" role="status"></div>`;
   if(tab==='diario'&&dview==='dia')document.querySelectorAll('img[data-fk]').forEach(i=>fGet(i.dataset.fk).then(v=>{if(v&&String(v).startsWith('data:image/'))i.src=v}).catch(()=>{}));
@@ -421,7 +486,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.w){const w=+t.dataset.w,cur=diff(sel,DUM)%7;go(add(DUM,w*7+cur));return}
   if(t.dataset.k){const [y,m,d]=t.dataset.k.split('-').map(Number);go(D(y,m,d));return}
   if(t.dataset.t){tab=t.dataset.t;render();return}
-  if(t.dataset.rf){const f=t.dataset.rf;if(delId===f){delId=null;fDel(f).then(()=>{toast('Foto removida');render()}).catch(()=>toast('Não deu para remover'))}else{delId=f;render();setTimeout(()=>{if(delId===f){delId=null;render()}},4000)}return}
+  if(t.dataset.rf){const f=t.dataset.rf;if(delId===f){delId=null;delFoto(f).then(()=>{toast('Foto removida');render()}).catch(()=>toast('Não deu para remover'))}else{delId=f;render();setTimeout(()=>{if(delId===f){delId=null;render()}},4000)}return}
   if(t.dataset.dv){dview=t.dataset.dv;mYM=ymOf(sel);mPage=0;render();return}
   if(t.dataset.sx!==undefined&&t.closest('.seg')){S.sexo=t.dataset.sx;rev_edit=true;const v=document.getElementById('nm').value;S.nome=v.trim();render();return}
   if(t.dataset.cal){const e=S.eventos.find(x=>x.id===t.dataset.cal);if(e)location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(icsOf(e));return}
@@ -438,26 +503,27 @@ document.addEventListener('click',e=>{
     case'ed':rev_edit=true;render();document.getElementById('rev').scrollIntoView();break;
     case'sv':S.nome=document.getElementById('nm').value.trim();rev_edit=false;save('Salvo!');render();break;
     case'svn':{const v=document.getElementById('nt').value.trim(),k=key(sel);if(v)S.notas[k]=v;else delete S.notas[k];save('Nota salva!');break}
-    case'rmf':fDel(key(sel)).then(render).catch(()=>toast('Não deu para remover'));break;
+    case'rmf':delFoto(key(sel)).then(render).catch(()=>toast('Não deu para remover'));break;
     case'mmp':case'mmn':{const [Y,M]=mYM.split('-').map(Number),d=new Date(Y,M-1+(t.id==='mmn'?1:-1),1,12);mYM=ymOf(d);mPage=0;render();break}
     case'mpp':if(mPage>0){mPage--;showMural()}break;
     case'mpn':mPage++;showMural();break;
     case'mfs':{S.frases=S.frases||{};S.frases[mYM]=document.getElementById('mfr').value.trim();save('Frase salva!');showMural();break}
     case'msh':shareMural();break;
+    case'fbout':if(FB.auth)FB.U.signOut(FB.auth).then(render);break;
   }
 });
-document.addEventListener('submit',e=>{if(e.target.id!=='fev')return;e.preventDefault();const g=id=>document.getElementById(id).value.trim();const dt=g('ed');if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){toast('Escolha a data');return}
+document.addEventListener('submit',e=>{if(e.target.id==='flog'){fbLogin(e);return}if(e.target.id!=='fev')return;e.preventDefault();const g=id=>document.getElementById(id).value.trim();const dt=g('ed');if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){toast('Escolha a data');return}
   S.eventos.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),tipo:g('et'),titulo:g('en'),data:dt,hora:g('eh')||'08:00',local:g('el'),obs:g('eo')});save('Compromisso adicionado!');render();toast('Adicionado! Toque em "Lembrete no Calendário" para os alertas.')});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowLeft')go(add(sel,-1));if(e.key==='ArrowRight')go(add(sel,1))});
 document.addEventListener('change',async e=>{
   if(e.target.id!=='ff'||!e.target.files.length)return;
   const files=[...e.target.files],k0=key(sel);let ok=0;
-  const prep=f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(f)});
+  const prep=f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1080/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);{let q=.75,u=c.toDataURL('image/jpeg',q);while(u.length>900000&&q>.35){q-=.1;u=c.toDataURL('image/jpeg',q)}res(u)}};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(f)});
   toast(files.length>1?'Guardando '+files.length+' fotos...':'Guardando...');
-  for(const f of files){const d=await prep(f);if(!d)continue;const k=FK2.has(k0)?k0+'#'+Date.now().toString(36)+Math.random().toString(36).slice(2,5):k0;try{await fPut(k,d);ok++}catch(err){}}
+  for(const f of files){const d=await prep(f);if(!d)continue;const k=FK2.has(k0)?k0+'#'+Date.now().toString(36)+Math.random().toString(36).slice(2,5):k0;try{await addFoto(k,d);ok++}catch(err){}}
   toast(ok?(ok>1?ok+' memórias guardadas!':'Memória guardada!'):'Não deu para guardar a foto');render();
 });
-render();fInit();
+render();fInit().then(fbInit);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>

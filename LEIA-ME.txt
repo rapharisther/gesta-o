@@ -1,0 +1,48 @@
+APP GESTAÇÃO DA KEROL — COMO PUBLICAR E INSTALAR NO IPHONE
+==========================================================
+
+Arquivos desta pasta (não renomeie):
+  index.html, manifest.webmanifest, sw.js, icon-180.png, icon-192.png, icon-512.png
+
+O app precisa estar em um endereço https para o iPhone instalar com ícone
+próprio e funcionar sem internet. Os dois jeitos abaixo são grátis.
+
+----------------------------------------------------------
+OPÇÃO A — GITHUB PAGES (fica no ar para sempre)
+----------------------------------------------------------
+1. Crie uma conta grátis em github.com.
+2. Clique em "New repository". Nome: gestacao  (marque "Public") > Create.
+3. Na página do repositório, clique em "uploading an existing file",
+   arraste TODOS os arquivos desta pasta (não a pasta em si) > Commit changes.
+4. Vá em Settings > Pages. Em "Branch", escolha "main" e "/ (root)" > Save.
+5. Em 1 a 2 minutos o endereço aparece no topo da página, algo como:
+   https://SEU-USUARIO.github.io/gestacao/
+
+----------------------------------------------------------
+OPÇÃO B — NETLIFY (arrastar e soltar)
+----------------------------------------------------------
+1. Crie uma conta grátis em netlify.com.
+2. Acesse app.netlify.com/drop e arraste esta pasta inteira.
+3. O Netlify gera um endereço https (dá para trocar o nome em Site settings).
+
+----------------------------------------------------------
+INSTALAR NO IPHONE (você e a Kerol)
+----------------------------------------------------------
+1. Abra o endereço no SAFARI.
+2. Toque em Compartilhar (quadrado com seta para cima).
+3. "Adicionar à Tela de Início" > Adicionar.
+4. Abra o app pelo ícone novo uma vez com internet. Depois ele funciona offline.
+
+----------------------------------------------------------
+IMPORTANTE
+----------------------------------------------------------
+- Cada celular guarda os próprios dados (sexo, nome, notas e fotos).
+  Depois da sexagem, preencham o sexo e o nome nos dois aparelhos.
+- Se apagar o ícone do app da tela de início, os dados daquele celular
+  são apagados juntos.
+- Para atualizar o app no futuro, troque os arquivos no GitHub/Netlify.
+  Os dados salvos nos celulares continuam. Ao atualizar, troque também
+  "gestacao-v1" no sw.js por "gestacao-v2" (v3, v4...) para os celulares
+  baixarem a versão nova.
+- Medidas e ilustrações são médias de referência e não substituem o
+  ultrassom nem o obstetra.

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Gestação"><meta name="theme-color" content="#fbf8ff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><title>Gestação da Kerol</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"><style id="css">
+/* VOICE tender, calm, a little playful — a family keepsake
+   IDEA a pocket pregnancy journal: one page per day, tabs like a caderneta
+   PICTURE the baby drawn for the exact day, floating in the amniotic sac
+   COLOUR mint, peach and lavender cards (from the ref); accent turns pink/blue after sexagem
+   TYPE Nunito 900/700/400 — rounded, warm; LAYOUT phone column, max 560px */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8ff,#17131f);--ink:light-dark(#2a2236,#f2edf9);--mut:light-dark(#6f6580,#b5aac4);--card:light-dark(#ffffff,#221c2d);--line:light-dark(#ece5f6,#342b42);--mint:light-dark(#d4f1ea,#173a35);--peach:light-dark(#fde1cf,#46291c);--lav:light-dark(#e9e1fc,#2e2446);--acc:#7457d4;--acc2:light-dark(#efe9ff,#2f2650)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-sx=menina]{--bg:light-dark(#fff5f9,#201419);--acc:light-dark(#d9709b,#f4a9c6);--acc2:light-dark(#ffe4ef,#4a2333);--mint:light-dark(#ffdbe9,#43202f);--lav:light-dark(#fde8f1,#3a1f2b);--peach:light-dark(#ffe9e4,#46261f);--line:light-dark(#f8dce8,#4a2a38)}
+body[data-sx=menino]{--bg:light-dark(#f4f9ff,#121a24);--acc:light-dark(#5b97d6,#9cc7f4);--acc2:light-dark(#e1efff,#1d3250);--mint:light-dark(#d6eafe,#183049);--lav:light-dark(#e6f1fd,#1a2c40);--peach:light-dark(#eaf5ff,#1d3045);--line:light-dark(#d9e8f8,#2a3c52)}
+body[data-sx]{transition:background-color .6s}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 2px 12px}
+.top small{display:block;color:var(--mut);font-weight:700;font-size:13px}
+.top h1{font-size:30px;font-weight:900;color:var(--acc)}
+.chip{border:0;background:var(--acc2);color:var(--acc);font-weight:800;border-radius:99px;padding:10px 14px;min-height:44px;white-space:nowrap}
+.weeks{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:none}
+.weeks::-webkit-scrollbar{display:none}
+.wk{flex:none;scroll-snap-align:center;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:700;font-size:14px;white-space:nowrap}
+.wk[aria-current=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.day{border:0;background:transparent;border-radius:14px;padding:6px 0;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.day b{font-size:17px}.day span{font-size:11px;color:var(--mut);font-weight:700}
+.day i{font-style:normal;font-size:10px;color:var(--mut)}
+.day.t b{color:var(--acc)}
+.day[aria-current=true]{background:var(--acc);color:#fff}.day[aria-current=true] span,.day[aria-current=true] i{color:#fff}
+.card{background:var(--card);border-radius:24px;padding:20px;margin-bottom:14px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(70,40,120,.35)}
+.hero{background:var(--mint);text-align:center;padding:18px 18px 20px}
+.hero .ig{font-size:clamp(26px,7vw,34px);font-weight:900}
+.hero .sub{color:var(--mut);font-weight:700;font-size:14px}
+.pic{width:min(76vw,300px);aspect-ratio:1;margin:10px auto 6px;position:relative}
+.pic svg{width:100%;height:100%;display:block;filter:drop-shadow(0 14px 22px rgba(160,70,50,.25))}
+.pic .fr{position:absolute;right:-4px;bottom:8px;width:68px;height:68px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:34px;box-shadow:0 6px 16px -6px rgba(0,0,0,.3)}
+.cmp{font-size:17px;font-weight:700;margin:4px 0 12px}
+.cmp strong{color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--card);border-radius:16px;padding:10px 6px}
+.stats b{display:block;font-size:19px;white-space:nowrap}.stats span{font-size:12px;color:var(--mut);font-weight:700}
+.bar{height:10px;border-radius:99px;background:var(--card);margin:16px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.barl{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mut)}
+.nav{display:flex;gap:8px;justify-content:center;margin:-4px 0 14px}
+.nav button{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:44px;padding:0 16px;font-weight:800}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--acc2);border-radius:99px;padding:4px;margin-bottom:14px}
+.tabs button{border:0;background:transparent;border-radius:99px;min-height:44px;font-weight:800;color:var(--acc)}
+.tabs button[aria-selected=true]{background:var(--card);box-shadow:0 2px 8px -3px rgba(0,0,0,.25)}
+.card h2{font-size:22px;font-weight:900;margin-bottom:8px}
+.card h3{font-size:16px;font-weight:800;margin:16px 0 4px}
+.card p{margin:0 0 8px}
+.tip{background:var(--peach)}.body{background:var(--lav)}
+.k{font-size:13px;font-weight:800;color:var(--acc);margin-bottom:4px}
+.reveal{background:var(--acc2);text-align:center}
+.reveal .big{font-size:44px;font-weight:900;color:var(--acc);line-height:1}
+.seg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.seg button{border:2px solid var(--line);background:var(--card);border-radius:16px;min-height:48px;padding:0 16px;font-weight:800}
+.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+input[type=text],textarea{width:100%;font-size:16px;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px}
+textarea{min-height:110px;resize:vertical}
+.go{border:0;background:var(--acc);color:#fff;border-radius:99px;min-height:48px;padding:0 22px;font-weight:800;margin-top:10px}
+.ghost{border:0;background:none;color:var(--acc);font-weight:800;min-height:44px}
+.ml{list-style:none;margin:0;padding:0}
+.ml li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ml li:first-child{border-top:0}
+.ml .dt{font-weight:900;font-size:15px;line-height:1.1}.ml .dt small{display:block;font-size:11px;color:var(--mut);font-weight:700}
+.ml .ds{font-size:13px;color:var(--mut)}
+.ml .cd{font-size:12px;font-weight:800;color:var(--acc);white-space:nowrap}
+.ml li.past{opacity:.5}.ml li.nx{background:var(--acc2);border-radius:14px;padding-inline:8px}
+.ph{margin-top:12px;border-radius:16px;overflow:hidden}.ph img{width:100%;display:block}
+.up{display:inline-flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:14px;min-height:48px;padding:0 16px;font-weight:800;color:var(--acc);margin-top:10px;cursor:pointer}
+.up input{display:none}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:no-preference){.pic svg .fb{animation:fl 5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-3px) rotate(1deg)}}}
+</style></head><body><div id="app"></div><script id="main">
+{
+let S={sexo:'',nome:'',notas:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('gest-kerol')||'{}'))}catch(e){}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=(y,m,d)=>new Date(y,m-1,d,12);
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const diff=(a,b)=>Math.round((a-b)/864e5);
+const p2=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const fmt=d=>p2(d.getDate())+'/'+p2(d.getMonth()+1);
+const cl=x=>Math.max(0,Math.min(1,x));
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DUM=D(2026,10,4),DPP=add(DUM,280),MIN=add(DUM,56),MAX=add(DUM,294);
+const now=new Date(),HOJE=D(now.getFullYear(),now.getMonth()+1,now.getDate());
+const clampD=d=>d<MIN?MIN:d>MAX?MAX:d;
+let sel=clampD(HOJE),tab='bebe';
+
+/* semana: [cm, g, fruta, emoji, bebê, Kerol] — valores médios de referência */
+const W={
+8:[1.6,1,'uma azeitona','🫒','Os dedinhos das mãos e dos pés começam a se separar e as pálpebras já cobrem os olhos. O coração bate rápido, cerca de 150 a 170 vezes por minuto, e os primeiros movimentos espontâneos começam, ainda impossíveis de sentir.','O útero já está do tamanho de uma laranja. Enjoo, cansaço, seios sensíveis e vontade de fazer xixi toda hora são comuns nessa fase.'],
+9:[2.3,2,'uma cereja','🍒','A "cauda" embrionária desaparece e o bebê ganha cara de bebê. Os órgãos principais já estão formados e agora começam a amadurecer; os músculos permitem pequenos movimentos.','O volume de sangue está aumentando bastante, o que pode dar tontura e congestão nasal. Fracionar as refeições ajuda com o enjoo.'],
+10:[3.1,4,'um morango','🍓','Termina o período embrionário: a partir de agora ele é oficialmente um feto. Unhas começam a se formar, os ossos endurecem e os rins já produzem urina.','A cintura pode começar a sumir. Variações de humor são normais por causa dos hormônios, que estão no pico.'],
+11:[4.1,7,'um kiwi','🥝','Quase todas as estruturas estão no lugar. Os folículos de cabelo aparecem, o diafragma se forma e ele pode até "soluçar". A cabeça ainda é metade do corpo.','Com a placenta assumindo a produção de hormônios, o enjoo tende a dar uma trégua nas próximas semanas.'],
+12:[5.4,14,'um limão','🍋','Os reflexos começam: ele abre e fecha os dedinhos e se encolhe ao toque. O intestino, que crescia dentro do cordão, volta para dentro da barriga.','O útero sai da pelve e pode começar a ser sentido logo acima do osso púbico. Boa fase para o morfológico do 1º trimestre.'],
+13:[7.4,23,'um pêssego','🍑','As impressões digitais estão se formando. As cordas vocais se desenvolvem e o corpo começa a crescer mais rápido que a cabeça.','Muitas gestantes sentem mais energia agora. A libido e o apetite costumam voltar.'],
+14:[8.7,43,'uma laranja','🍊','Ele já faz caretas, franze a testa e chupa o dedo. Uma penugem fina, o lanugo, começa a cobrir a pele.','A barriguinha começa a aparecer de verdade. Pode surgir uma linha escura no meio da barriga (linha nigra).'],
+15:[10.1,70,'uma maçã','🍎','Os ossos ficam mais firmes e já aparecem no ultrassom. Ele percebe a luz através da pele, mesmo com as pálpebras fechadas.','Sangramento de gengiva e nariz entupido são comuns pelo aumento de circulação.'],
+16:[11.6,100,'um abacate','🥑','Os músculos das costas ficam mais fortes e ele estica a coluna. Os olhinhos se mexem de um lado para o outro debaixo das pálpebras.','Algumas mães de primeira viagem começam a sentir "borboletas" — os primeiros movimentos — entre 16 e 20 semanas.'],
+17:[13,140,'uma cebola','🧅','A gordura começa a se acumular sob a pele. O esqueleto, ainda de cartilagem, vira osso aos poucos e o cordão fica mais grosso e forte.','O centro de gravidade muda; dores leves nas costas e no ligamento redondo podem aparecer.'],
+18:[14.2,190,'um pimentão','🫑','Os ouvidos já estão na posição final e ele pode começar a ouvir sons, como o coração e a voz da mamãe. Hora de conversar com a barriga!','Pode haver inchaço leve nos pés no fim do dia. Dormir de lado, de preferência o esquerdo, fica mais confortável.'],
+19:[15.3,240,'um tomate grande','🍅','Uma camada protetora, o vérnix, cobre a pele. Os sentidos — paladar, olfato, audição, visão e tato — se desenvolvem em áreas próprias do cérebro.','Os chutes ficam mais nítidos. Estrias podem aparecer; hidratar a pele ajuda no conforto.'],
+20:[25.6,300,'uma banana','🍌','Metade do caminho! A partir daqui medimos da cabeça aos pés. Ele engole líquido amniótico e produz mecônio, o primeiro cocô.','O topo do útero chega à altura do umbigo. Janela do morfológico do 2º trimestre.'],
+21:[26.7,360,'uma cenoura','🥕','Os movimentos ficam coordenados e ele alterna sono e vigília. As sobrancelhas aparecem.','O papai já pode conseguir sentir os chutes com a mão na barriga.'],
+22:[27.8,430,'uma manga','🥭','Ele já parece um recém-nascido em miniatura. Lábios, pálpebras e sobrancelhas estão bem definidos e o pâncreas se desenvolve.','Os pés podem crescer um número com o inchaço e os hormônios que soltam os ligamentos.'],
+23:[28.9,501,'uma batata-doce','🍠','Os pulmões começam a produzir surfactante, que vai ajudar a respirar. Ele ouve sons altos de fora, como música e latidos.','Contrações de treino (Braxton Hicks), indolores e irregulares, podem começar.'],
+24:[30,600,'uma espiga de milho','🌽','O rosto está quase pronto e o cérebro cresce rápido. A pele ainda é fina e avermelhada, mas vai ganhando gordura.','Época do exame de curva glicêmica (diabetes gestacional), conforme pedido do obstetra.'],
+25:[34.6,660,'uma couve-flor','🥦','Os cabelos ganham cor e textura. Ele responde à voz da mamãe e pode se acalmar com ela.','Azia e prisão de ventre são comuns; refeições menores e mais fibras ajudam.'],
+26:[35.6,760,'um pé de alface','🥬','Os olhos começam a se abrir! A retina se desenvolve e ele percebe claridade. As ondas cerebrais ficam mais ativas.','Câimbras nas pernas podem aparecer à noite; alongar antes de dormir ajuda.'],
+27:[36.6,875,'um pepino','🥒','Ele dorme e acorda em horários regulares e pode ter soluços que a mamãe sente como batidinhas ritmadas.','Fim do 2º trimestre se aproximando. O sono pode ficar mais difícil — travesseiro entre os joelhos ajuda.'],
+28:[37.6,1005,'uma berinjela','🍆','Começa o 3º trimestre. Ele pisca, tem cílios e pode estar sonhando (sono REM). Passou de 1 kg!','Vale começar a contar os movimentos do bebê diariamente, como o obstetra orientar.'],
+29:[38.6,1150,'uma abóbora-menina','🎃','Músculos e pulmões continuam amadurecendo. A cabeça cresce para acomodar o cérebro, que está em fase acelerada.','Falta de ar leve é normal: o útero empurra o diafragma para cima.'],
+30:[39.9,1320,'um coco','🥥','O lanugo começa a cair e a medula óssea assume a produção de glóbulos vermelhos.','Reta final! Hora de pensar na mala da maternidade e no plano de parto.'],
+31:[41.1,1500,'um repolho','🥬','Ele vira a cabeça de um lado para o outro e os cinco sentidos estão funcionando. Ganha cerca de 200 g por semana.','Pode vazar colostro dos seios — totalmente normal.'],
+32:[42.4,1700,'um melão pequeno','🍈','As unhas dos pés estão completas. Ele treina a respiração movimentando o diafragma.','Muitos bebês já estão de cabeça para baixo a essa altura.'],
+33:[43.7,1920,'um abacaxi','🍍','Os ossos endurecem, exceto os do crânio, que continuam flexíveis para facilitar o parto.','O espaço está apertado: os movimentos mudam de chutes para empurrões e rolamentos.'],
+34:[45,2150,'um melão','🍈','O sistema nervoso central e os pulmões estão quase maduros. A gordura deixa a pele mais lisinha.','Cansaço pode voltar. Descansar sempre que der.'],
+35:[46.2,2380,'um mamão formosa','🥭','Os rins estão completos e o fígado já processa algumas toxinas. Quase todo o crescimento agora é ganho de peso.','Exame do estreptococo B costuma ser feito entre 35 e 37 semanas.'],
+36:[47.4,2620,'uma acelga','🥬','Começa o 9º mês. Ele perde o vérnix e o lanugo e pode "encaixar" na pelve.','Quando o bebê encaixa, respirar fica mais fácil, mas a pressão na bexiga aumenta.'],
+37:[48.6,2860,'um maço de couve','🥬','Termo precoce: ele treina sugar, piscar e respirar. Os pulmões estão quase prontos.','Mala pronta e caminho da maternidade combinado. Fique atenta aos sinais de trabalho de parto.'],
+38:[49.8,3080,'uma abóbora','🎃','Os órgãos estão maduros e prontos para a vida fora. A cor dos olhos ainda pode mudar depois do nascimento.','O tampão mucoso pode sair nestes dias.'],
+39:[50.7,3290,'uma melancia pequena','🍉','Termo completo! Ele continua acumulando gordura para regular a temperatura depois de nascer.','Contrações regulares, perda de líquido ou sangramento: hora de ligar para o obstetra.'],
+40:[51.2,3460,'uma melancia','🍉','Data provável do parto! Só cerca de 5% dos bebês nascem exatamente na DPP — ele chega quando estiver pronto.','A ansiedade é normal. O obstetra vai acompanhar mais de perto a partir de agora.'],
+41:[51.5,3600,'uma abóbora grande','🎃','Termo tardio. Ele segue bem protegido, mas o obstetra monitora líquido e placenta com mais frequência.','Exames de vitalidade fetal são feitos com mais frequência nesta semana.']};
+
+const DICA=['Beber água ao longo do dia ajuda com inchaço e prisão de ventre.','Conversem com a barriga: a voz de vocês vai ser o som mais familiar para o bebê.','Uma caminhada leve de 20 a 30 minutos, se liberada pelo obstetra, melhora sono e humor.','Anotem as dúvidas para levar na próxima consulta.','Tirem uma foto da barriga no mesmo lugar toda semana.','Ácido fólico e vitaminas só como o obstetra prescreveu.','Dormir de lado, de preferência o esquerdo, melhora a circulação para a placenta.','Refeições pequenas e frequentes ajudam no enjoo e na azia.','Hidratar a barriga, seios e quadris deixa a pele mais confortável.','Peixes bem cozidos, nada de carne crua ou malpassada.','Lavar bem frutas e verduras protege contra toxoplasmose.','Um cochilo à tarde vale ouro nesta fase.','Escrevam uma cartinha para o bebê ler quando crescer.','Ombros e lombar agradecem uma massagem — papai, essa é sua.','Sapato confortável e baixo ajuda com equilíbrio e lombar.','Evitem álcool por completo durante a gestação.','Cafeína com moderação: até cerca de 200 mg por dia (uns 2 cafés pequenos).','Montem juntos uma playlist para o bebê.','Pesquisem a maternidade e façam a visita quando possível.','Cuidado com a postura ao pegar peso: dobre os joelhos.','Fibras (aveia, frutas com casca, verduras) ajudam o intestino.','Respirar fundo por alguns minutos antes de dormir acalma.','Sangramento, dor forte ou febre: ligar para o obstetra na hora.','Separem um tempinho só de vocês dois nesta semana.','Leiam algo em voz alta para o bebê — história, poesia, qualquer coisa.','Comer ferro (feijão, carne, folhas escuras) com vitamina C ajuda na absorção.','Elevar as pernas por alguns minutos alivia o inchaço.','Celebrem cada semana: é mais uma conquista do bebê.'];
+
+const MAR=[
+[D(2026,12,3),'Início do acompanhamento','8s4d — 9ª semana em curso'],
+[D(2026,12,16),'Sexagem fetal (Lafe)','Coleta de sangue materno — 10s3d'],
+[D(2026,12,20),'Abre janela do Morfológico 1º tri','Translucência nucal e osso nasal (até 09/01)'],
+[D(2026,12,27),'Fim do 1º trimestre','Transição completa da placenta — 12s0d'],
+[D(2027,1,9),'Fecha janela do Morfológico 1º tri','Último dia: 13s6d'],
+[D(2027,2,21),'Metade da gestação','Abre janela do Morfológico 2º tri (até 21/03)'],
+[D(2027,3,21),'Fecha janela do Morfológico 2º tri','24s0d'],
+[D(2027,4,18),'Início do 3º trimestre','28s0d — reta final de crescimento'],
+[D(2027,5,2),'Reta final','30s — faltam 10 semanas'],
+[D(2027,6,13),'9º mês','36s0d'],
+[D(2027,6,20),'Termo precoce','37s0d — janela de nascimento'],
+[D(2027,7,4),'Termo completo','39s0d'],
+[D(2027,7,11),'DPP','40s0d — data provável do parto'],
+[D(2027,7,18),'Termo tardio','41s0d']];
+
+function med(ga){
+  const w=Math.max(8,Math.min(41,Math.floor(ga/7))),a=W[w],b=W[Math.min(41,w+1)];
+  const f=w>=41?0:(ga-w*7)/7,ncm=w===19?16.4:b[0];
+  return{cm:a[0]+(ncm-a[0])*f,g:a[1]+(b[1]-a[1])*f,w};
+}
+const ig=ga=>Math.floor(ga/7)+'s'+(ga%7)+'d';
+const tri=ga=>ga<=84?'1º trimestre':ga<196?'2º trimestre':'3º trimestre';
+function mix(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+
+/* ilustração do bebê para o dia exato */
+function fet(ga){
+  const p=cl((ga-56)/224),fat=cl((ga-196)/84),L=.4+.6*cl((ga-56)/98),sc=.5+.5*cl((ga-56)/170);
+  const sk=mix('#f7b9b0','#f4b28c',p),sh=mix('#e08f86','#d98a64',p),hr=35-8*p,hx=-14,hy=-30;
+  const sx=2,sy=-6,ex=sx-5,ey=sy+24*L,hdx=ex-20*L,hdy=ey-20*L;
+  const ipx=22,ipy=34,kx=ipx-4,ky=ipy+32*L,fx=kx-32*L,fy=ky-12*L;
+  const lw=8+7*p+6*fat,aw=6+4*p+3*fat;
+  const eyeX=hx-hr*.55,eyeY=hy-3;
+  let eye;
+  if(ga<70)eye=`<ellipse cx="${eyeX}" cy="${eyeY}" rx="4" ry="5" fill="#5b3036" opacity=".55"/>`;
+  else if(ga<182)eye=`<path d="M${eyeX-5} ${eyeY} q5 4 10 0" stroke="#7a4a44" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  else eye=`<circle cx="${eyeX}" cy="${eyeY+1}" r="3" fill="#3a2a2e"/><circle cx="${eyeX-1}" cy="${eyeY}" r="1" fill="#fff"/><path d="M${eyeX-5} ${eyeY-2} q5 -3 10 0" stroke="#7a4a44" stroke-width="1.4" fill="none"/>`;
+  let hair='';
+  if(ga>=154){const o=(cl((ga-154)/70)*.75).toFixed(2);for(let i=0;i<7;i++){const a=-2.3+i*.32,x=hx+Math.cos(a)*hr,y=hy+Math.sin(a)*hr;hair+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(Math.cos(a)*5+2).toFixed(1)} ${(Math.sin(a)*6).toFixed(1)} ${(Math.cos(a)*7).toFixed(1)} ${(Math.sin(a)*4-3).toFixed(1)}" stroke="#8a5a45" stroke-width="1.5" fill="none" opacity="${o}" stroke-linecap="round"/>`}}
+  const veins=ga<84?`<path d="M${hx-6} ${hy-18} q8 6 4 16 M${hx+8} ${hy-14} q-4 8 2 14" stroke="#d27a86" stroke-width="1" fill="none" opacity="${(.45*(1-cl((ga-56)/28))).toFixed(2)}"/>`:'';
+  return `<svg viewBox="-100 -100 200 200" role="img" aria-label="Ilustração do bebê com ${ig(ga)}"><defs>
+<radialGradient id="sac" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe9dc"/><stop offset=".6" stop-color="#fbbda4"/><stop offset="1" stop-color="#e98c74"/></radialGradient>
+<radialGradient id="skin" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${mix(sk,'#ffffff',.35)}"/><stop offset=".7" stop-color="${sk}"/><stop offset="1" stop-color="${sh}"/></radialGradient></defs>
+<circle r="94" fill="url(#sac)"/><circle r="94" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+<ellipse cx="-36" cy="-50" rx="26" ry="14" fill="#fff" opacity=".35" transform="rotate(-30 -36 -50)"/>
+<g class="fb"><g transform="translate(4 6) scale(${sc.toFixed(3)})">
+<path d="M14 26 C 50 40, 40 70, 80 90" stroke="#e7a6a0" stroke-width="${(6+3*p).toFixed(1)}" fill="none" stroke-linecap="round"/>
+<path d="M14 26 C 50 40, 40 70, 80 90" stroke="#f6d0c8" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
+<path d="M${ipx-8} ${ipy-2} L${kx-10} ${ky-4} L${fx-6} ${fy-6}" stroke="${sh}" stroke-width="${lw.toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="10" cy="14" rx="${(22+8*p+7*fat).toFixed(1)}" ry="${(33+5*p).toFixed(1)}" transform="rotate(-28 10 14)" fill="url(#skin)"/>
+<path d="M${ipx} ${ipy} L${kx} ${ky} L${fx} ${fy}" stroke="${sh}" stroke-width="${(lw+2).toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M${ipx} ${ipy} L${kx} ${ky} L${fx} ${fy}" stroke="${sk}" stroke-width="${lw.toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="${(hx+hr*.05).toFixed(1)}" cy="${(hy+4).toFixed(1)}" r="${hr.toFixed(1)}" fill="url(#skin)"/>
+<path d="M${sx} ${sy} L${ex} ${ey} L${hdx} ${hdy}" stroke="${sh}" stroke-width="${(aw+2).toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M${sx} ${sy} L${ex} ${ey} L${hdx} ${hdy}" stroke="${sk}" stroke-width="${aw.toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+${veins}${hair}${eye}
+<ellipse cx="${(hx+hr*.3).toFixed(1)}" cy="${(hy+4).toFixed(1)}" rx="4.5" ry="6.5" fill="none" stroke="${sh}" stroke-width="1.6" opacity="${(.3+.7*cl((ga-63)/40)).toFixed(2)}"/>
+<path d="M${(hx-hr+1).toFixed(1)} ${(hy+5).toFixed(1)} q-3 4 1 6" stroke="${sh}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="${(cl((ga-70)/30)).toFixed(2)}"/>
+<path d="M${(hx-hr*.72).toFixed(1)} ${(hy+hr*.5).toFixed(1)} q3 2 6 0" stroke="#c46f6a" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="${(cl((ga-70)/30)).toFixed(2)}"/>
+${ga>=168?`<ellipse cx="${(eyeX+2).toFixed(1)}" cy="${(eyeY+9).toFixed(1)}" rx="5" ry="3" fill="#f08a8a" opacity=".3"/>`:''}
+</g></g></svg>`;
+}
+
+function toast(t){const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function save(msg){try{localStorage.setItem('gest-kerol',JSON.stringify(S));toast(msg)}catch(e){toast('Não deu para salvar.')}}
+function fotos(){try{return JSON.parse(localStorage.getItem('gest-fotos')||'{}')}catch(e){return{}}}
+
+function render(){
+  const ga=diff(sel,DUM),m=med(ga),wk=W[m.w],toDPP=diff(DPP,sel),k=key(sel);
+  const nm=S.nome?S.nome:'Bebê';
+  document.body.dataset.sx=S.sexo||'';
+  const sx=S.sexo==='menina'?'Menina':S.sexo==='menino'?'Menino':'Sexo em breve';
+  const sun=add(sel,-sel.getDay());
+  let weeks='';for(let w=8;w<=41;w++)weeks+=`<button class="wk" data-w="${w}" aria-current="${w===Math.floor(ga/7)}">${w} sem</button>`;
+  let days='';for(let i=0;i<7;i++){const d=add(sun,i),g=diff(d,DUM),ok=d>=MIN&&d<=MAX;days+=`<button class="day${+d===+HOJE?' t':''}" data-k="${key(d)}" ${ok?'':'disabled'} aria-current="${+d===+sel}"><span>${SEM[i]}</span><b>${d.getDate()}</b><i>${ok?ig(g):''}</i></button>`}
+  const pct=Math.round(cl(ga/280)*100);
+  const sexDays=diff(D(2026,12,16),HOJE);
+  let rev;
+  if(S.sexo&&!rev_edit){
+    rev=`<section class="card reveal"><div class="k">${S.sexo==='menina'?'É uma menina!':'É um menino!'}</div><div class="big">${esc(nm)}</div><button class="ghost" id="ed">Editar sexo e nome</button></section>`;
+  }else{
+    rev=`<section class="card reveal"><div class="k">${sexDays>0?`Sexagem em ${sexDays} dia${sexDays>1?'s':''} — 16/12 (Lafe)`:sexDays===0?'Hoje é dia de sexagem!':'Resultado da sexagem'}</div><h2>Menino ou menina?</h2><div class="seg" role="group" aria-label="Sexo do bebê"><button data-sx="menina" aria-pressed="${S.sexo==='menina'}">Menina</button><button data-sx="menino" aria-pressed="${S.sexo==='menino'}">Menino</button><button data-sx="" aria-pressed="${!S.sexo}">Ainda não sabemos</button></div><label for="nm" class="k" style="display:block;text-align:start">Nome do bebê</label><input id="nm" type="text" maxlength="60" placeholder="Escolham o nome" value="${esc(S.nome)}"><button class="go" id="sv">Salvar</button></section>`;
+  }
+  let body='';
+  if(tab==='bebe')body=`<section class="card"><div class="k">${ig(ga)} · ${m.w} semanas completas</div><h2>Como ${esc(nm)} está</h2><p>${wk[4]}</p><h3>Hoje</h3><p>${esc(nm)} tem ${ga-14} dias desde a concepção e mede por volta de ${m.cm.toFixed(1).replace('.',',')} cm, do tamanho de ${wk[2]}.</p></section>`;
+  else if(tab==='kerol')body=`<section class="card body"><div class="k">Semana ${m.w} · ${tri(ga)}</div><h2>O corpo da Kerol</h2><p>${wk[5]}</p></section><section class="card tip"><div class="k">Dica do dia ${fmt(sel)}</div><p>${DICA[ga%DICA.length]}</p></section>`;
+  else{const f=fotos()[k];body=`<section class="card"><div class="k">Diário · ${p2(sel.getDate())} de ${MES[sel.getMonth()]} · ${ig(ga)}</div><h2>Como foi o dia</h2><label for="nt" class="k" style="display:block">Nota do dia</label><textarea id="nt" placeholder="Enjoo, desejo, primeiro chute, consulta...">${esc(S.notas[k]||'')}</textarea><button class="go" id="svn">Salvar nota</button>${f?`<div class="ph"><img src="${f.startsWith('data:image/')?f:''}" alt="Foto do dia ${fmt(sel)}"></div><button class="ghost" id="rmf">Remover foto</button>`:''}<div><label class="up">${f?'Trocar foto':'Adicionar foto da barriga ou ultrassom'}<input type="file" id="ff" accept="image/*"></label></div><p class="note" style="text-align:start">Notas e fotos ficam guardadas neste celular.</p></section>`}
+  const nx=MAR.findIndex(x=>x[0]>=HOJE);
+  const ml=MAR.map((x,i)=>{const dd=diff(x[0],HOJE),g=diff(x[0],DUM);return`<li class="${dd<0?'past':i===nx?'nx':''}"><div class="dt">${fmt(x[0])}<small>${ig(g)}</small></div><div><b>${x[1]}</b><div class="ds">${x[2]}</div></div><div class="cd">${dd<0?'feito':dd===0?'hoje':dd===1?'amanhã':'em '+dd+' d'}</div></li>`}).join('');
+  document.getElementById('app').innerHTML=`
+<header class="top"><div><small>Gestação da Kerolayne Palmieri Risther</small><h1>${esc(nm)}</h1></div><button class="chip" id="gosx">${sx}</button></header>
+<nav class="weeks" id="weeks" aria-label="Semanas">${weeks}</nav>
+<div class="days">${days}</div>
+<section class="card hero"><div class="sub">${SEM[sel.getDay()]}, ${p2(sel.getDate())} de ${MES[sel.getMonth()]} de ${sel.getFullYear()} · ${tri(ga)}</div>
+<div class="ig">${Math.floor(ga/7)} semanas e ${ga%7} dia${ga%7===1?'':'s'}</div>
+<div class="pic">${fet(ga)}<div class="fr" aria-hidden="true">${wk[3]}</div></div>
+<p class="cmp">${esc(nm)} está do tamanho de <strong>${wk[2]}</strong></p>
+<div class="stats"><div><b>${m.cm.toFixed(1).replace('.',',')} cm</b><span>${m.w<20?'cabeça–bumbum':'cabeça–pés'}</span></div><div><b>${m.g<1000?Math.round(m.g)+' g':(m.g/1000).toFixed(2).replace('.',',')+' kg'}</b><span>peso aprox.</span></div><div><b>${toDPP>0?toDPP:0}</b><span>dias p/ DPP</span></div></div>
+<div class="bar"><i style="width:${pct}%"></i></div><div class="barl"><span>${pct}% da gestação</span><span>DPP 11/07/2027</span></div></section>
+<div class="nav"><button id="pv" aria-label="Dia anterior">‹ Ontem</button><button id="hj">Hoje</button><button id="nx" aria-label="Próximo dia">Amanhã ›</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="bebe" aria-selected="${tab==='bebe'}">Bebê</button><button role="tab" data-t="kerol" aria-selected="${tab==='kerol'}">Kerol</button><button role="tab" data-t="diario" aria-selected="${tab==='diario'}">Diário</button></div>
+${body}
+<div id="rev">${rev}</div>
+<section class="card"><h2>Marcos da gestação</h2><ul class="ml">${ml}</ul></section>
+<p class="note">DUM 04/10/2026 · DPP 11/07/2027 · Medidas e ilustrações são médias de referência, não substituem o ultrassom nem o obstetra.</p>
+<div class="toast" id="toast" role="status"></div>`;
+  const cw=document.querySelector('.wk[aria-current=true]');if(cw)cw.scrollIntoView({inline:'center',block:'nearest'});
+}
+let rev_edit=false;
+function go(d){sel=clampD(d);render()}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.w){const w=+t.dataset.w,cur=diff(sel,DUM)%7;go(add(DUM,w*7+cur));return}
+  if(t.dataset.k){const [y,m,d]=t.dataset.k.split('-').map(Number);go(D(y,m,d));return}
+  if(t.dataset.t){tab=t.dataset.t;render();return}
+  if(t.dataset.sx!==undefined&&t.closest('.seg')){S.sexo=t.dataset.sx;rev_edit=true;const v=document.getElementById('nm').value;S.nome=v.trim();render();return}
+  switch(t.id){
+    case'pv':go(add(sel,-1));break;
+    case'nx':go(add(sel,1));break;
+    case'hj':go(HOJE);break;
+    case'gosx':document.getElementById('rev').scrollIntoView({behavior:'smooth'});break;
+    case'ed':rev_edit=true;render();document.getElementById('rev').scrollIntoView();break;
+    case'sv':S.nome=document.getElementById('nm').value.trim();rev_edit=false;save('Salvo!');render();break;
+    case'svn':{const v=document.getElementById('nt').value.trim(),k=key(sel);if(v)S.notas[k]=v;else delete S.notas[k];save('Nota salva!');break}
+    case'rmf':{const f=fotos();delete f[key(sel)];try{localStorage.setItem('gest-fotos',JSON.stringify(f))}catch(e){}render();break}
+  }
+});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowLeft')go(add(sel,-1));if(e.key==='ArrowRight')go(add(sel,1))});
+document.addEventListener('change',e=>{
+  if(e.target.id!=='ff'||!e.target.files[0])return;
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const f=fotos();f[key(sel)]=c.toDataURL('image/jpeg',.72);try{localStorage.setItem('gest-fotos',JSON.stringify(f));toast('Foto guardada!')}catch(err){toast('Sem espaço para mais fotos neste aparelho.')}render()};im.src=r.result};r.readAsDataURL(e.target.files[0]);
+});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>

@@ -42,7 +42,7 @@ IMPORTANTE
   são apagados juntos.
 - Para atualizar o app no futuro, troque os arquivos no GitHub/Netlify.
   Os dados salvos nos celulares continuam. Ao atualizar, troque também
-  "gestacao-v1" no sw.js por "gestacao-v2" (v3, v4...) para os celulares
+  a versão no sw.js (gestacao-v2, v3, v4...) para os celulares
   baixarem a versão nova.
 - Medidas e ilustrações são médias de referência e não substituem o
   ultrassom nem o obstetra.

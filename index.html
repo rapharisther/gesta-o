@@ -48,7 +48,7 @@ button{cursor:pointer}
 .barl{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mut)}
 .nav{display:flex;gap:8px;justify-content:center;margin:-4px 0 14px}
 .nav button{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:44px;padding:0 16px;font-weight:800}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--acc2);border-radius:99px;padding:4px;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--acc2);border-radius:99px;padding:4px;margin-bottom:14px}
 .tabs button{border:0;background:transparent;border-radius:99px;min-height:44px;font-weight:800;color:var(--acc)}
 .tabs button[aria-selected=true]{background:var(--card);box-shadow:0 2px 8px -3px rgba(0,0,0,.25)}
 .card h2{font-size:22px;font-weight:900;margin-bottom:8px}
@@ -76,13 +76,32 @@ textarea{min-height:110px;resize:vertical}
 .up{display:inline-flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:14px;min-height:48px;padding:0 16px;font-weight:800;color:var(--acc);margin-top:10px;cursor:pointer}
 .up input{display:none}
 .note{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+.day{position:relative}.day .ev{position:absolute;bottom:3px;width:6px;height:6px;border-radius:50%;background:var(--acc)}.day[aria-current=true] .ev{background:#fff}
+.alert{display:flex;gap:12px;align-items:center;background:var(--acc2);border:0;border-radius:20px;padding:14px 16px;margin-bottom:14px;width:100%;text-align:start;min-height:56px}
+.alert b{display:block;color:var(--acc);font-size:15px}.alert span{font-size:14px;color:var(--mut)}
+.alert .bd{flex:none;width:44px;height:44px;border-radius:14px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px;line-height:1}
+.feat{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.feat span{background:var(--acc2);color:var(--acc);font-weight:800;font-size:13px;border-radius:99px;padding:5px 10px}.feat span.nv{background:var(--acc);color:#fff}
+.frm{display:grid;gap:10px}.frm .r2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.frm label{font-size:13px;font-weight:800;color:var(--mut);display:grid;gap:4px}
+select,input[type=date],input[type=time]{width:100%;font:inherit;font-size:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px 12px;min-height:48px;-webkit-appearance:none;appearance:none}
+.evl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.evl li{border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px}
+.evl .dd{background:var(--acc2);color:var(--acc);border-radius:14px;text-align:center;padding:6px 0;font-weight:900;font-size:22px;line-height:1.05;height:fit-content}.evl .dd small{display:block;font-size:12px}
+.evl b{display:block}.evl .mt{font-size:13px;color:var(--mut)}
+.evl .bt{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.evl .bt button{border:0;border-radius:99px;min-height:44px;padding:0 14px;font-weight:800;background:var(--acc);color:#fff}
+.evl .bt button.sec{background:var(--acc2);color:var(--acc)}
+.evl li.past{opacity:.55}
+details summary{cursor:pointer;font-weight:800;color:var(--acc);min-height:44px;display:flex;align-items:center}
+@media(prefers-reduced-motion:no-preference){.hb{animation:hb 1s ease-in-out infinite}@keyframes hb{50%{transform:scale(1.25)}}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:18px;font-weight:800;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:no-preference){.pic svg .fb{animation:fl 5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-3px) rotate(1deg)}}}
 </style></head><body><div id="app"></div><script id="main">
 {
-let S={sexo:'',nome:'',notas:{}};
+let S={sexo:'',nome:'',notas:{},eventos:[]};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('gest-kerol')||'{}'))}catch(e){}
+if(!Array.isArray(S.eventos))S.eventos=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const D=(y,m,d)=>new Date(y,m-1,d,12);
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
@@ -177,16 +196,18 @@ function fet(ga){
   let hair='';
   if(ga>=154){const o=(cl((ga-154)/70)*.75).toFixed(2);for(let i=0;i<7;i++){const a=-2.3+i*.32,x=hx+Math.cos(a)*hr,y=hy+Math.sin(a)*hr;hair+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(Math.cos(a)*5+2).toFixed(1)} ${(Math.sin(a)*6).toFixed(1)} ${(Math.cos(a)*7).toFixed(1)} ${(Math.sin(a)*4-3).toFixed(1)}" stroke="#8a5a45" stroke-width="1.5" fill="none" opacity="${o}" stroke-linecap="round"/>`}}
   const veins=ga<84?`<path d="M${hx-6} ${hy-18} q8 6 4 16 M${hx+8} ${hy-14} q-4 8 2 14" stroke="#d27a86" stroke-width="1" fill="none" opacity="${(.45*(1-cl((ga-56)/28))).toFixed(2)}"/>`:'';
+  const brx=22+8*p+6*fat,nvx=10-brx*.75+2.8,nvy=14+brx*.4+5.3,cw=(6+3*p);
+  const cD=`M${nvx.toFixed(1)} ${nvy.toFixed(1)} C ${(nvx-12).toFixed(1)} ${(nvy+34).toFixed(1)}, 30 90, 64 66`;
+  const cord=`<path d="${cD}" stroke="#e7a6a0" stroke-width="${cw.toFixed(1)}" fill="none" stroke-linecap="round"/><path d="${cD}" stroke="#f6d0c8" stroke-width="2" stroke-dasharray="3 5" fill="none"/><circle cx="${nvx.toFixed(1)}" cy="${nvy.toFixed(1)}" r="${(cw*.55).toFixed(1)}" fill="#e7a6a0"/>`;
   return `<svg viewBox="-100 -100 200 200" role="img" aria-label="Ilustração do bebê com ${ig(ga)}"><defs>
 <radialGradient id="sac" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe9dc"/><stop offset=".6" stop-color="#fbbda4"/><stop offset="1" stop-color="#e98c74"/></radialGradient>
 <radialGradient id="skin" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${mix(sk,'#ffffff',.35)}"/><stop offset=".7" stop-color="${sk}"/><stop offset="1" stop-color="${sh}"/></radialGradient></defs>
 <circle r="94" fill="url(#sac)"/><circle r="94" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
 <ellipse cx="-36" cy="-50" rx="26" ry="14" fill="#fff" opacity=".35" transform="rotate(-30 -36 -50)"/>
 <g class="fb"><g transform="translate(4 6) scale(${sc.toFixed(3)})">
-<path d="M14 26 C 50 40, 40 70, 80 90" stroke="#e7a6a0" stroke-width="${(6+3*p).toFixed(1)}" fill="none" stroke-linecap="round"/>
-<path d="M14 26 C 50 40, 40 70, 80 90" stroke="#f6d0c8" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
 <path d="M${ipx-8} ${ipy-2} L${kx-10} ${ky-4} L${fx-6} ${fy-6}" stroke="${sh}" stroke-width="${lw.toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="10" cy="14" rx="${(22+8*p+7*fat).toFixed(1)}" ry="${(33+5*p).toFixed(1)}" transform="rotate(-28 10 14)" fill="url(#skin)"/>
+${cord}
 <path d="M${ipx} ${ipy} L${kx} ${ky} L${fx} ${fy}" stroke="${sh}" stroke-width="${(lw+2).toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M${ipx} ${ipy} L${kx} ${ky} L${fx} ${fy}" stroke="${sk}" stroke-width="${lw.toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="${(hx+hr*.05).toFixed(1)}" cy="${(hy+4).toFixed(1)}" r="${hr.toFixed(1)}" fill="url(#skin)"/>
@@ -204,6 +225,19 @@ function toast(t){const e=document.getElementById('toast');if(!e)return;e.textCo
 function save(msg){try{localStorage.setItem('gest-kerol',JSON.stringify(S));toast(msg)}catch(e){toast('Não deu para salvar.')}}
 function fotos(){try{return JSON.parse(localStorage.getItem('gest-fotos')||'{}')}catch(e){return{}}}
 
+const TIPOS=['Ultrassom','Consulta pré-natal','Exame de sangue','Exame de urina','Vacina','Outro'];
+const FEAT=[[0,'Coração batendo'],[56,'Dedinhos separando'],[63,'Pálpebras'],[70,'Narizinho e boca'],[84,'Orelhinhas no lugar'],[98,'Chupa o dedo'],[112,'Penugem (lanugo)'],[126,'Ouve sons'],[140,'Cabelinho'],[147,'Sobrancelhas'],[154,'Cílios'],[182,'Abre os olhos'],[196,'Gordurinha'],[224,'Bochechas'],[259,'Pronto pra nascer']];
+const pd=k=>{const[y,m,d]=k.split('-').map(Number);return D(y,m,d)};
+const evs=()=>S.eventos.slice().sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+const evT=e=>e.titulo||e.tipo;
+function icsOf(e){
+  const ic=t=>String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  const d=e.data.replace(/-/g,''),h=(e.hora||'08:00').split(':').map(Number);
+  const end=new Date(2000,0,1,h[0]+1,h[1]),t0=p2(h[0])+p2(h[1])+'00',t1=p2(end.getHours())+p2(end.getMinutes())+'00',d1=h[0]>=23?key(add(pd(e.data),1)).replace(/-/g,''):d;
+  const n=new Date(),st=n.getUTCFullYear()+p2(n.getUTCMonth()+1)+p2(n.getUTCDate())+'T'+p2(n.getUTCHours())+p2(n.getUTCMinutes())+'00Z';
+  const tt=ic(evT(e)+' — Kerol');
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gestacao Kerol//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+e.id+'@gestacao-kerol','DTSTAMP:'+st,'DTSTART:'+d+'T'+t0,'DTEND:'+d1+'T'+t1,'SUMMARY:'+tt,e.local?'LOCATION:'+ic(e.local):'','DESCRIPTION:'+ic((e.obs?e.obs+'\n':'')+'Idade gestacional: '+ig(diff(pd(e.data),DUM))),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ic('Daqui a 1 semana: '+evT(e)),'TRIGGER:-P7D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ic('Amanhã: '+evT(e)),'TRIGGER:-P1D','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')}
+let delId=null;
 function render(){
   const ga=diff(sel,DUM),m=med(ga),wk=W[m.w],toDPP=diff(DPP,sel),k=key(sel);
   const nm=S.nome?S.nome:'Bebê';
@@ -211,7 +245,7 @@ function render(){
   const sx=S.sexo==='menina'?'Menina':S.sexo==='menino'?'Menino':'Sexo em breve';
   const sun=add(sel,-sel.getDay());
   let weeks='';for(let w=8;w<=41;w++)weeks+=`<button class="wk" data-w="${w}" aria-current="${w===Math.floor(ga/7)}">${w} sem</button>`;
-  let days='';for(let i=0;i<7;i++){const d=add(sun,i),g=diff(d,DUM),ok=d>=MIN&&d<=MAX;days+=`<button class="day${+d===+HOJE?' t':''}" data-k="${key(d)}" ${ok?'':'disabled'} aria-current="${+d===+sel}"><span>${SEM[i]}</span><b>${d.getDate()}</b><i>${ok?ig(g):''}</i></button>`}
+  let days='';for(let i=0;i<7;i++){const d=add(sun,i),g=diff(d,DUM),ok=d>=MIN&&d<=MAX;const he=S.eventos.some(e=>e.data===key(d));days+=`<button class="day${+d===+HOJE?' t':''}" data-k="${key(d)}" ${ok?'':'disabled'} aria-current="${+d===+sel}"><span>${SEM[i]}</span><b>${d.getDate()}</b><i>${ok?ig(g):''}</i>${he?'<em class="ev" aria-label="tem compromisso"></em>':''}</button>`}
   const pct=Math.round(cl(ga/280)*100);
   const sexDays=diff(D(2026,12,16),HOJE);
   let rev;
@@ -221,13 +255,19 @@ function render(){
     rev=`<section class="card reveal"><div class="k">${sexDays>0?`Sexagem em ${sexDays} dia${sexDays>1?'s':''} — 16/12 (Lafe)`:sexDays===0?'Hoje é dia de sexagem!':'Resultado da sexagem'}</div><h2>Menino ou menina?</h2><div class="seg" role="group" aria-label="Sexo do bebê"><button data-sx="menina" aria-pressed="${S.sexo==='menina'}">Menina</button><button data-sx="menino" aria-pressed="${S.sexo==='menino'}">Menino</button><button data-sx="" aria-pressed="${!S.sexo}">Ainda não sabemos</button></div><label for="nm" class="k" style="display:block;text-align:start">Nome do bebê</label><input id="nm" type="text" maxlength="60" placeholder="Escolham o nome" value="${esc(S.nome)}"><button class="go" id="sv">Salvar</button></section>`;
   }
   let body='';
-  if(tab==='bebe')body=`<section class="card"><div class="k">${ig(ga)} · ${m.w} semanas completas</div><h2>Como ${esc(nm)} está</h2><p>${wk[4]}</p><h3>Hoje</h3><p>${esc(nm)} tem ${ga-14} dias desde a concepção e mede por volta de ${m.cm.toFixed(1).replace('.',',')} cm, do tamanho de ${wk[2]}.</p></section>`;
+  if(tab==='bebe')body=`<section class="card"><div class="k">${ig(ga)} · ${m.w} semanas completas</div><h2>Como ${esc(nm)} está</h2><p>${wk[4]}</p><h3>Hoje</h3><p>${esc(nm)} tem ${ga-14} dias desde a concepção e mede por volta de ${m.cm.toFixed(1).replace('.',',')} cm, do tamanho de ${wk[2]}.</p><h3>O que já se formou</h3><div class="feat">${FEAT.filter(f=>f[0]<=ga).slice(-6).map(f=>`<span class="${ga-f[0]<7&&f[0]>0?'nv':''}">${ga-f[0]<7&&f[0]>0?'Novo: ':''}${f[1]}</span>`).join('')}</div>${(()=>{const nf=FEAT.find(f=>f[0]>ga);return nf?`<p class="mt" style="margin-top:10px;color:var(--mut);font-size:14px">Próxima novidade: ${nf[1].toLowerCase()} em ${nf[0]-ga} dia${nf[0]-ga>1?'s':''}.</p>`:''})()}</section>`;
   else if(tab==='kerol')body=`<section class="card body"><div class="k">Semana ${m.w} · ${tri(ga)}</div><h2>O corpo da Kerol</h2><p>${wk[5]}</p></section><section class="card tip"><div class="k">Dica do dia ${fmt(sel)}</div><p>${DICA[ga%DICA.length]}</p></section>`;
+  else if(tab==='agenda'){
+    const L=evs(),fut=L.filter(e=>pd(e.data)>=HOJE),pas=L.filter(e=>pd(e.data)<HOJE).reverse();
+    const item=(e,past)=>{const d=pd(e.data),dd=diff(d,HOJE);return`<li class="${past?'past':''}"><div class="dd">${d.getDate()}<small>${MES[d.getMonth()]}</small></div><div><b>${esc(evT(e))}</b><div class="mt">${SEM[d.getDay()]} · ${esc(e.hora||'08:00')}${e.local?' · '+esc(e.local):''}</div><div class="mt">${ig(diff(d,DUM))} · ${past?'realizado':dd===0?'hoje':dd===1?'amanhã':'em '+dd+' dias'}</div>${e.obs?`<div class="mt">${esc(e.obs)}</div>`:''}</div><div class="bt">${past?'':`<button data-cal="${esc(e.id)}">Lembrete no Calendário</button><button class="sec" data-shr="${esc(e.id)}">Enviar</button>`}<button class="sec" data-del="${esc(e.id)}">${delId===e.id?'Toque de novo p/ excluir':'Excluir'}</button></div></li>`};
+    body=`<section class="card"><div class="k">Consultas, ultrassons e exames</div><h2>Novo compromisso</h2><form class="frm" id="fev"><label>Tipo<select id="et">${TIPOS.map(t=>`<option>${t}</option>`).join('')}</select></label><label>Nome (opcional)<input type="text" id="en" maxlength="60" placeholder="Ex.: Morfológico 1º trimestre"></label><div class="r2"><label>Data<input type="date" id="ed" required value="${key(sel<HOJE?HOJE:sel)}" min="${key(HOJE)}"></label><label>Hora<input type="time" id="eh" value="08:00"></label></div><label>Local (opcional)<input type="text" id="el" maxlength="80" placeholder="Clínica, laboratório..."></label><label>Observações (opcional)<input type="text" id="eo" maxlength="140" placeholder="Jejum, levar exames..."></label><button class="go" type="submit">Adicionar</button></form></section>
+<section class="card"><h2>Próximos</h2>${fut.length?`<ul class="evl">${fut.map(e=>item(e,0)).join('')}</ul>`:'<p class="mt" style="color:var(--mut)">Nenhum compromisso ainda. Adicione o primeiro acima.</p>'}<p class="mt" style="color:var(--mut);font-size:13px;margin-top:12px">"Lembrete no Calendário" cria o evento no Calendário do iPhone com alertas 7 dias e 1 dia antes. "Enviar" manda o mesmo evento para a Kerol.</p>${pas.length?`<details><summary>Já realizados (${pas.length})</summary><ul class="evl">${pas.map(e=>item(e,1)).join('')}</ul></details>`:''}</section>`}
   else{const f=fotos()[k];body=`<section class="card"><div class="k">Diário · ${p2(sel.getDate())} de ${MES[sel.getMonth()]} · ${ig(ga)}</div><h2>Como foi o dia</h2><label for="nt" class="k" style="display:block">Nota do dia</label><textarea id="nt" placeholder="Enjoo, desejo, primeiro chute, consulta...">${esc(S.notas[k]||'')}</textarea><button class="go" id="svn">Salvar nota</button>${f?`<div class="ph"><img src="${f.startsWith('data:image/')?f:''}" alt="Foto do dia ${fmt(sel)}"></div><button class="ghost" id="rmf">Remover foto</button>`:''}<div><label class="up">${f?'Trocar foto':'Adicionar foto da barriga ou ultrassom'}<input type="file" id="ff" accept="image/*"></label></div><p class="note" style="text-align:start">Notas e fotos ficam guardadas neste celular.</p></section>`}
   const nx=MAR.findIndex(x=>x[0]>=HOJE);
   const ml=MAR.map((x,i)=>{const dd=diff(x[0],HOJE),g=diff(x[0],DUM);return`<li class="${dd<0?'past':i===nx?'nx':''}"><div class="dt">${fmt(x[0])}<small>${ig(g)}</small></div><div><b>${x[1]}</b><div class="ds">${x[2]}</div></div><div class="cd">${dd<0?'feito':dd===0?'hoje':dd===1?'amanhã':'em '+dd+' d'}</div></li>`}).join('');
   document.getElementById('app').innerHTML=`
 <header class="top"><div><small>Gestação da Kerolayne Palmieri Risther</small><h1>${esc(nm)}</h1></div><button class="chip" id="gosx">${sx}</button></header>
+${(()=>{const e=evs().find(e=>{const dd=diff(pd(e.data),HOJE);return dd>=0&&dd<=7});if(!e)return'';const d=pd(e.data),dd=diff(d,HOJE);return`<button class="alert" data-t="agenda"><span class="bd">${dd===0?'Hoje':dd+'d'}</span><span><b>${dd===0?'Hoje':dd===1?'Amanhã':'Em '+dd+' dias'}: ${esc(evT(e))}</b><span>${fmt(d)} às ${esc(e.hora||'08:00')}${e.local?' · '+esc(e.local):''}</span></span></button>`})()}
 <nav class="weeks" id="weeks" aria-label="Semanas">${weeks}</nav>
 <div class="days">${days}</div>
 <section class="card hero"><div class="sub">${SEM[sel.getDay()]}, ${p2(sel.getDate())} de ${MES[sel.getMonth()]} de ${sel.getFullYear()} · ${tri(ga)}</div>
@@ -237,7 +277,7 @@ function render(){
 <div class="stats"><div><b>${m.cm.toFixed(1).replace('.',',')} cm</b><span>${m.w<20?'cabeça–bumbum':'cabeça–pés'}</span></div><div><b>${m.g<1000?Math.round(m.g)+' g':(m.g/1000).toFixed(2).replace('.',',')+' kg'}</b><span>peso aprox.</span></div><div><b>${toDPP>0?toDPP:0}</b><span>dias p/ DPP</span></div></div>
 <div class="bar"><i style="width:${pct}%"></i></div><div class="barl"><span>${pct}% da gestação</span><span>DPP 11/07/2027</span></div></section>
 <div class="nav"><button id="pv" aria-label="Dia anterior">‹ Ontem</button><button id="hj">Hoje</button><button id="nx" aria-label="Próximo dia">Amanhã ›</button></div>
-<div class="tabs" role="tablist"><button role="tab" data-t="bebe" aria-selected="${tab==='bebe'}">Bebê</button><button role="tab" data-t="kerol" aria-selected="${tab==='kerol'}">Kerol</button><button role="tab" data-t="diario" aria-selected="${tab==='diario'}">Diário</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="bebe" aria-selected="${tab==='bebe'}">Bebê</button><button role="tab" data-t="kerol" aria-selected="${tab==='kerol'}">Kerol</button><button role="tab" data-t="agenda" aria-selected="${tab==='agenda'}">Agenda</button><button role="tab" data-t="diario" aria-selected="${tab==='diario'}">Diário</button></div>
 ${body}
 <div id="rev">${rev}</div>
 <section class="card"><h2>Marcos da gestação</h2><ul class="ml">${ml}</ul></section>
@@ -253,6 +293,10 @@ document.addEventListener('click',e=>{
   if(t.dataset.k){const [y,m,d]=t.dataset.k.split('-').map(Number);go(D(y,m,d));return}
   if(t.dataset.t){tab=t.dataset.t;render();return}
   if(t.dataset.sx!==undefined&&t.closest('.seg')){S.sexo=t.dataset.sx;rev_edit=true;const v=document.getElementById('nm').value;S.nome=v.trim();render();return}
+  if(t.dataset.cal){const e=S.eventos.find(x=>x.id===t.dataset.cal);if(e)location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(icsOf(e));return}
+  if(t.dataset.shr){const e=S.eventos.find(x=>x.id===t.dataset.shr);if(!e)return;const fl=new File([icsOf(e)],(evT(e).normalize('NFD').replace(/[^\w ]/g,'').trim().replace(/ +/g,'_')||'compromisso')+'.ics',{type:'text/calendar'});
+    if(navigator.canShare&&navigator.canShare({files:[fl]}))navigator.share({files:[fl],title:evT(e)}).catch(()=>{});else{const d=pd(e.data);const tx=evT(e)+' — '+fmt(d)+' às '+(e.hora||'08:00')+(e.local?' — '+e.local:'');if(navigator.share)navigator.share({text:tx}).catch(()=>{});else toast('Compartilhar não disponível aqui')}return}
+  if(t.dataset.del){const id=t.dataset.del;if(delId===id){S.eventos=S.eventos.filter(x=>x.id!==id);delId=null;save('Excluído')}else{delId=id;setTimeout(()=>{if(delId===id){delId=null;render()}},4000)}render();return}
   switch(t.id){
     case'pv':go(add(sel,-1));break;
     case'nx':go(add(sel,1));break;
@@ -264,6 +308,8 @@ document.addEventListener('click',e=>{
     case'rmf':{const f=fotos();delete f[key(sel)];try{localStorage.setItem('gest-fotos',JSON.stringify(f))}catch(e){}render();break}
   }
 });
+document.addEventListener('submit',e=>{if(e.target.id!=='fev')return;e.preventDefault();const g=id=>document.getElementById(id).value.trim();const dt=g('ed');if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){toast('Escolha a data');return}
+  S.eventos.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),tipo:g('et'),titulo:g('en'),data:dt,hora:g('eh')||'08:00',local:g('el'),obs:g('eo')});save('Compromisso adicionado!');render();toast('Adicionado! Toque em "Lembrete no Calendário" para os alertas.')});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowLeft')go(add(sel,-1));if(e.key==='ArrowRight')go(add(sel,1))});
 document.addEventListener('change',e=>{
   if(e.target.id!=='ff'||!e.target.files[0])return;

@@ -506,7 +506,10 @@ document.addEventListener('click',e=>{
   if(t.dataset.rf){const f=t.dataset.rf;if(delId===f){delId=null;delFoto(f).then(()=>{toast('Foto removida');render()}).catch(()=>toast('Não deu para remover'))}else{delId=f;render();setTimeout(()=>{if(delId===f){delId=null;render()}},4000)}return}
   if(t.dataset.dv){dview=t.dataset.dv;mYM=ymOf(sel);mPage=0;render();return}
   if(t.dataset.sx!==undefined&&t.closest('.seg')){S.sexo=t.dataset.sx;rev_edit=true;const v=document.getElementById('nm').value;S.nome=v.trim();render();return}
-  if(t.dataset.cal){const e=S.eventos.find(x=>x.id===t.dataset.cal);if(e)location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(icsOf(e));return}
+  if(t.dataset.cal){const e=S.eventos.find(x=>x.id===t.dataset.cal);if(!e)return;const ics=icsOf(e);
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller){location.href='lembrete.ics?c='+encodeURIComponent(ics)}
+    else{const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));location.href=u}
+    toast('Abrindo o Calendário...');return}
   if(t.dataset.shr){const e=S.eventos.find(x=>x.id===t.dataset.shr);if(!e)return;const fl=new File([icsOf(e)],(evT(e).normalize('NFD').replace(/[^\w ]/g,'').trim().replace(/ +/g,'_')||'compromisso')+'.ics',{type:'text/calendar'});
     if(navigator.canShare&&navigator.canShare({files:[fl]}))navigator.share({files:[fl],title:evT(e)}).catch(()=>{});else{const d=pd(e.data);const tx=evT(e)+' — '+fmt(d)+' às '+(e.hora||'08:00')+(e.local?' — '+e.local:'');if(navigator.share)navigator.share({text:tx}).catch(()=>{});else toast('Compartilhar não disponível aqui')}return}
   if(t.dataset.del){const id=t.dataset.del;if(delId===id){S.eventos=S.eventos.filter(x=>x.id!==id);delId=null;save('Excluído')}else{delId=id;setTimeout(()=>{if(delId===id){delId=null;render()}},4000)}render();return}

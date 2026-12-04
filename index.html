@@ -84,6 +84,7 @@ textarea{min-height:110px;resize:vertical}
 .note{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
 .day{position:relative}.day .ev{position:absolute;bottom:3px;width:6px;height:6px;border-radius:50%;background:var(--acc)}.day[aria-current=true] .ev{background:#fff}
 .alert{display:flex;gap:12px;align-items:center;background:var(--acc2);border:0;border-radius:20px;padding:14px 16px;margin-bottom:14px;width:100%;text-align:start;min-height:56px}
+.alert.nc{align-items:flex-start}.alert .bd small{font-size:10px}
 .alert b{display:block;color:var(--acc);font-size:15px}.alert span{font-size:14px;color:var(--mut)}
 .alert .bd{flex:none;width:44px;height:44px;border-radius:14px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px;line-height:1}
 .feat{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.feat span{background:var(--acc2);color:var(--acc);font-weight:800;font-size:13px;border-radius:99px;padding:5px 10px}.feat span.nv{background:var(--acc);color:#fff}
@@ -430,6 +431,11 @@ function icsOf(e){
   const tt=ic(evT(e)+' — Kerol');
   return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gestacao Kerol//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+e.id+'@gestacao-kerol','DTSTAMP:'+st,'DTSTART:'+d+'T'+t0,'DTEND:'+d1+'T'+t1,'SUMMARY:'+tt,e.local?'LOCATION:'+ic(e.local):'','DESCRIPTION:'+ic((e.obs?e.obs+'\n':'')+'Idade gestacional: '+ig(diff(pd(e.data),DUM))),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ic('Daqui a 1 semana: '+evT(e)),'TRIGGER:-P7D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ic('Amanhã: '+evT(e)),'TRIGGER:-P1D','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')}
 let delId=null;
+/* quais compromissos já foram para o Calendário DESTE celular */
+let CAL={};try{CAL=JSON.parse(localStorage.getItem('gest-cal')||'{}')}catch(e){}
+const evSig=e=>e.data+' '+(e.hora||'08:00');
+const calSt=e=>!CAL[e.id]?'novo':CAL[e.id]!==evSig(e)?'mudou':'ok';
+const calPend=()=>evs().filter(e=>pd(e.data)>=HOJE&&calSt(e)!=='ok');
 /* fileira de semanas: arrasta com o dedo, para onde soltar (sem embalo) */
 const WK0=4,WK1=41,STEP=92;let wkOff=0,wkDrag=null,wkMoved=false;
 function wkBase(){const n=document.getElementById('weeks');return n?n.clientWidth/2-42:0}
@@ -465,7 +471,7 @@ function render(){
   else if(tab==='kerol')body=`<section class="card body"><div class="k">Semana ${m.w} · ${tri(ga)}</div><h2>O corpo da Kerol</h2><p>${wk[5]}</p></section><section class="card tip"><div class="k">Dica do dia ${fmt(sel)}</div><p>${DICA[ga%DICA.length]}</p></section>`;
   else if(tab==='agenda'){
     const L=evs(),fut=L.filter(e=>pd(e.data)>=HOJE),pas=L.filter(e=>pd(e.data)<HOJE).reverse();
-    const item=(e,past)=>{const d=pd(e.data),dd=diff(d,HOJE);return`<li class="${past?'past':''}"><div class="dd">${d.getDate()}<small>${MES[d.getMonth()]}</small></div><div><b>${esc(evT(e))}</b><div class="mt">${SEM[d.getDay()]} · ${esc(e.hora||'08:00')}${e.local?' · '+esc(e.local):''}</div><div class="mt">${ig(diff(d,DUM))} · ${past?'realizado':dd===0?'hoje':dd===1?'amanhã':'em '+dd+' dias'}</div>${e.obs?`<div class="mt">${esc(e.obs)}</div>`:''}</div><div class="bt">${past?'':`<button data-cal="${esc(e.id)}">Lembrete no Calendário</button><button class="sec" data-shr="${esc(e.id)}">Enviar</button>`}<button class="sec" data-del="${esc(e.id)}">${delId===e.id?'Toque de novo p/ excluir':'Excluir'}</button></div></li>`};
+    const item=(e,past)=>{const d=pd(e.data),dd=diff(d,HOJE);return`<li class="${past?'past':''}"><div class="dd">${d.getDate()}<small>${MES[d.getMonth()]}</small></div><div><b>${esc(evT(e))}</b><div class="mt">${SEM[d.getDay()]} · ${esc(e.hora||'08:00')}${e.local?' · '+esc(e.local):''}</div><div class="mt">${ig(diff(d,DUM))} · ${past?'realizado':dd===0?'hoje':dd===1?'amanhã':'em '+dd+' dias'}</div>${e.obs?`<div class="mt">${esc(e.obs)}</div>`:''}</div><div class="bt">${past?'':`${calSt(e)==='ok'?`<button class="sec" data-cal="${esc(e.id)}">✓ No meu Calendário</button>`:`<button data-cal="${esc(e.id)}">${calSt(e)==='mudou'?'Atualizar no Calendário':'Adicionar ao meu Calendário'}</button>`}<button class="sec" data-shr="${esc(e.id)}">Enviar</button>`}<button class="sec" data-del="${esc(e.id)}">${delId===e.id?'Toque de novo p/ excluir':'Excluir'}</button></div></li>`};
     body=`<section class="card"><div class="k">Consultas, ultrassons e exames</div><h2>Novo compromisso</h2><form class="frm" id="fev"><label>Tipo<select id="et">${TIPOS.map(t=>`<option>${t}</option>`).join('')}</select></label><label>Nome (opcional)<input type="text" id="en" maxlength="60" placeholder="Ex.: Morfológico 1º trimestre"></label><div class="r2"><label>Data<input type="date" id="ed" required value="${key(sel<HOJE?HOJE:sel)}" min="${key(HOJE)}"></label><label>Hora<input type="time" id="eh" value="08:00"></label></div><label>Local (opcional)<input type="text" id="el" maxlength="80" placeholder="Clínica, laboratório..."></label><label>Observações (opcional)<input type="text" id="eo" maxlength="140" placeholder="Jejum, levar exames..."></label><button class="go" type="submit">Adicionar</button></form></section>
 <section class="card"><h2>Próximos</h2>${fut.length?`<ul class="evl">${fut.map(e=>item(e,0)).join('')}</ul>`:'<p class="mt" style="color:var(--mut)">Nenhum compromisso ainda. Adicione o primeiro acima.</p>'}<p class="mt" style="color:var(--mut);font-size:13px;margin-top:12px">"Lembrete no Calendário" cria o evento no Calendário do iPhone com alertas 7 dias e 1 dia antes. "Enviar" manda o mesmo evento para a Kerol.</p>${pas.length?`<details><summary>Já realizados (${pas.length})</summary><ul class="evl">${pas.map(e=>item(e,1)).join('')}</ul></details>`:''}</section>`}
   else if(dview==='mural'){const ym=mYM||ymOf(sel);mYM=ym;const [Y,M]=ym.split('-').map(Number);
@@ -475,7 +481,8 @@ function render(){
   const ml=MAR.map((x,i)=>{const dd=diff(x[0],HOJE),g=diff(x[0],DUM);return`<li class="${x[3]==='esp'?'esp':dd<0?'past':i===nx?'nx':''}"><div class="dt">${fmt(x[0])}<small>${ig(g)}</small></div><div><b>${x[1]}</b><div class="ds">${x[2]}</div></div><div class="cd">${dd<0?'feito':dd===0?'hoje':dd===1?'amanhã':'em '+dd+' d'}</div></li>`}).join('');
   document.getElementById('app').innerHTML=`
 <header class="top"><div><small>Gestação da Kerolayne Palmieri Risther</small><h1>${esc(nm)}</h1></div><button class="chip" id="gosx">${sx}</button></header>
-${(()=>{const e=evs().find(e=>{const dd=diff(pd(e.data),HOJE);return dd>=0&&dd<=7});if(!e)return'';const d=pd(e.data),dd=diff(d,HOJE);return`<button class="alert" data-t="agenda"><span class="bd">${dd===0?'Hoje':dd+'d'}</span><span><b>${dd===0?'Hoje':dd===1?'Amanhã':'Em '+dd+' dias'}: ${esc(evT(e))}</b><span>${fmt(d)} às ${esc(e.hora||'08:00')}${e.local?' · '+esc(e.local):''}</span></span></button>`})()}
+${(()=>{const P=calPend();if(!P.length)return'';if(P.length>1)return`<button class="alert" data-t="agenda"><span class="bd">${P.length}</span><span><b>${P.length} compromissos fora do seu Calendário</b><span>Toque para ver e adicionar na Agenda</span></span></button>`;const e=P[0],d=pd(e.data),st=calSt(e);return`<div class="alert nc"><span class="bd">${d.getDate()}<br><small>${MES[d.getMonth()]}</small></span><span><b>${st==='mudou'?'Compromisso alterado':'Novo compromisso'}: ${esc(evT(e))}</b><span>${fmt(d)} às ${esc(e.hora||'08:00')}${st==='mudou'?' · atualize no seu Calendário':''}</span><button class="go" data-cal="${esc(e.id)}" style="margin-top:8px;min-height:40px;padding:0 16px;font-size:14px">${st==='mudou'?'Atualizar no meu Calendário':'Adicionar ao meu Calendário'}</button></span></div>`})()}
+${(()=>{const e=evs().find(e=>{const dd=diff(pd(e.data),HOJE);return dd>=0&&dd<=7&&calSt(e)==='ok'});if(!e)return'';const d=pd(e.data),dd=diff(d,HOJE);return`<button class="alert" data-t="agenda"><span class="bd">${dd===0?'Hoje':dd+'d'}</span><span><b>${dd===0?'Hoje':dd===1?'Amanhã':'Em '+dd+' dias'}: ${esc(evT(e))}</b><span>${fmt(d)} às ${esc(e.hora||'08:00')}${e.local?' · '+esc(e.local):''}</span></span></button>`})()}
 <nav class="weeks" id="weeks" aria-label="Semanas — arraste para os lados"><div class="trk" id="trk">${weeks}</div></nav>
 <div class="days">${days}</div>
 <section class="card hero"><div class="sub">${SEM[sel.getDay()]}, ${p2(sel.getDate())} de ${MES[sel.getMonth()]} de ${sel.getFullYear()} · ${tri(ga)}</div>
@@ -506,7 +513,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.rf){const f=t.dataset.rf;if(delId===f){delId=null;delFoto(f).then(()=>{toast('Foto removida');render()}).catch(()=>toast('Não deu para remover'))}else{delId=f;render();setTimeout(()=>{if(delId===f){delId=null;render()}},4000)}return}
   if(t.dataset.dv){dview=t.dataset.dv;mYM=ymOf(sel);mPage=0;render();return}
   if(t.dataset.sx!==undefined&&t.closest('.seg')){S.sexo=t.dataset.sx;rev_edit=true;const v=document.getElementById('nm').value;S.nome=v.trim();render();return}
-  if(t.dataset.cal){const e=S.eventos.find(x=>x.id===t.dataset.cal);if(!e)return;const ics=icsOf(e);
+  if(t.dataset.cal){const e=S.eventos.find(x=>x.id===t.dataset.cal);if(!e)return;const ics=icsOf(e);CAL[e.id]=evSig(e);try{localStorage.setItem('gest-cal',JSON.stringify(CAL))}catch(err){}setTimeout(render,600);
     if(navigator.serviceWorker&&navigator.serviceWorker.controller){location.href='lembrete.ics?c='+encodeURIComponent(ics)}
     else{const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));location.href=u}
     toast('Abrindo o Calendário...');return}

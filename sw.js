@@ -1,4 +1,4 @@
-const V='gestacao-v9';
+const V='gestacao-v10';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const CACHE_HOSTS=['fonts.googleapis.com','fonts.gstatic.com','www.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()});
